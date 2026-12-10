@@ -1,0 +1,5 @@
+Core: Core 1 (Real-Time Control)
+Name (Task): vTaskImuAcquisition
+Period / Interrupt: 50 Hz – 100 Hz (vTaskDelayUntil)
+Priority: High (Priority 5)
+Main Responsibility: It reads raw accelerometer/gyroscope data from the MPU6050 (#1 and, if present, #2) via hardware I2C0 (400 kHz), calculates real-time Roll/Pitch angles using a Complementary/Kalman filter, and writes them to the xImuQueue.

@@ -1,0 +1,5 @@
+Core: Core 1 (Real-Time Control)
+Name (Task): vTaskSafetyWatchdog
+Period: 20 Hz (50 ms)
+Priority: Highest Priority (Priority 6)
+Core Responsibilty: It monitors sensor data freshness (I2C timeout) and excessive tilt thresholds; in the event of a critical error, it moves the servos to a safe position and triggers an emergency flag (Event Group).

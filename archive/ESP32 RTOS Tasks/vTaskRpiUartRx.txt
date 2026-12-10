@@ -1,0 +1,6 @@
+Core: Core 0 (Comms & System)
+Name (Task): vTaskRpiUartRx
+Period: Interrupt Based (UART RX Event)
+Priority: Middle Priority (Priority 3)
+Core Responsibilty: It parses binary UART packets received from the Raspberry Pi 4, performs CRC verification, and transmits target angle/speed constraint commands to the control unit in a thread-safe manner.
+

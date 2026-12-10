@@ -1,0 +1,10 @@
+ESP32-S3 -> Raspberry Pi
+
+Start byte (0xAA)
+payload:
+	float roll 
+	float pitch 
+	float angular_vel_x
+	float angular_vel_y
+	uint8_t status_flags
+uint8_t crc8
