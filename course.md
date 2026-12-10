@@ -64,7 +64,7 @@
 | **Mid-Demo to Project Advisor** | Week of Nov 30 – Dec 4, 2026 *(printed as "Oct 30 – Dec 4" typo on Slide 8)* | Delivered directly to project advisor |
 | **Progress Meeting 4** | Week of Dec 14–18, 2026 | Slides due on KUHub by 17:00 the day before |
 | **Progress Meeting 5** | Week of Dec 21–25, 2026 | Slides due on KUHub by 17:00 the day before |
-| **Demo Day & Poster Draft** | Monday, Jan 4, 2027 (by 17:00) | Exact demo day slot schedule **unknown — Yusuf Altunkanat to confirm with TAs / Prof. Metin Sezgin** |
+| **Demo Day & Poster Draft** | Monday, Jan 4, 2027 (by 17:00) | Exact demo day slot schedule |
 | **Final Poster Submission (Booklet)** | Friday, Jan 8, 2027 *(subject to change)* | Submitted on KUHub Learn |
 | **Engineering Design Poster Event** | Friday, Jan 8, 2027 *(subject to change)* | Walk-in poster showcase & 1-minute faculty pitch |
 | **Project Final Report & Implementation** | Friday, Jan 15, 2027 (by 17:00) *(Slide 7 lists Jan 16; Slide 8 specifies Fri, Jan 15 by 17:00)* | Submitted on KUHub Learn and sent to project advisor |
