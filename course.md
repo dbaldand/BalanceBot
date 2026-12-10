@@ -1,7 +1,6 @@
 # COMP 491 — Official Rubrics, Due Dates, Demo Duration & Submission Formats
 
 **Source:** `First-Meeting-Slides.pptx` (Fall 2026)  
-**Deliverable Reference:** Step 001 / Deadline 1 (`Y1.6`)
 
 ---
 
@@ -82,8 +81,6 @@
 3. **Engineering Design Poster Event (Jan 8, 2027):**
    * **1-minute presentation** to the entire Engineering Faculty (all departments), followed by walk-in live poster and demo showcase.
 4. **Final Demo to Advisor / Demo Day (Jan 4 – Jan 15, 2027):**
-   * Exact live demonstration duration is **unknown / advisor-dependent** — **Yusuf Altunkanat to confirm with the TAs and project advisor**.
-
 ---
 
 ## 4. Final Submission Formats
