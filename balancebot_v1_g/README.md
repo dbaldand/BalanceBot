@@ -82,12 +82,6 @@ The interface is at `http://127.0.0.1:5173`.
 - The fixed 0.15 m/s cap used on the robot is not the adaptive instability speed limit. That limiter was not part of these experiments.
 - `scripts/bb_apply_nav2_fix.sh` and `scripts/bb_scan_restamp.py` were not used. They would raise the planner timeout to 2000 ms, point the costmaps at `/scan_nav`, and restamp LiDAR. On the robot, fresh scans already transformed, so the tested file keeps the 1000 ms timeout and the original `scan` topic.
 - Goal progress still requires 0.5 m of motion within 10 s. That checker aborted an earlier 0.10 m/s attempt. It was left unchanged for the successful 0.15 m/s runs.
-## License Proposal
-
-To ensure open reproducibility while clearly separating executable software from written reports and diagrams, this project proposes a **dual-licensing model** (subject to final team and advisor confirmation):
-
-* **Software & Scripts (`balancebot_v1_g/backend/`, `balancebot_v1_g/frontend/`, `balancebot_v1_g/scripts/`):** Licensed under the **Apache License 2.0 (`Apache-2.0`)**, permitting permissive reuse, modification, and distribution while providing an explicit patent grant and preserving copyright/notice headers.
-* **Documentation, Maps & Experimental Data (`docs/`, `balancebot_v1_g/maps/`, `balancebot_v1_g/experiments/`, `README.md`):** Licensed under **Creative Commons Attribution 4.0 International (`CC-BY-4.0`)**, allowing academic and engineering reuse with proper attribution to the project authors.
 
 ## What is not in this folder
 
