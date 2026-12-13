@@ -1,5 +1,5 @@
-# NOMA optimization, v2 input (Part Studio 1 Copy 1 (1).step)
-Same method as v1 (2D SIMP on base plate, 35% target on free area, PLA E=2.5 GPa, 4 in-plane load cases at tower, 6 mounting holes fixed; underside rim pockets on top platform).
-Changes found vs first file: 8th body (second X rod at y=-10), wider rod slot/channel in base (y to -17.5, x to -100.4), tower yoke edit, relief + 2nd set-screw channel + 3rd-quadrant relief in top platform. All treated as kept-out; windows recomputed.
-Result: base 773.3 -> 660.2 cm3, top 148.8 -> 133.6, total 955.0 -> 826.6 cm3 (-13%). Bboxes identical, all 6 base holes kept, other 6 bodies untouched.
-Same limits: 2D approximation, assumed loads, no FEA, window edges not filleted.
+# v4: moved servo holes
+Only change found in the new STL vs the previous file: the two M3 holes at y=-101.9 moved 10 mm in -x: (-85.38 -> -95.37) and (-10.23 -> -20.23). All other cross-section areas match.
+Applied to the STEP (old holes filled, new holes cut through) and rebuilt: SIMP windows recomputed (7 windows -> base 689.4 cm3), top platform unchanged (142.0 cm3). Same clean-up as v3 (smooth windows, hidden cavity removed, 1 mm edge fillet).
+Checks: bboxes identical, holes at 6 expected positions, every body 1 shell, watertight, 1 component.
+Fix (Dec 14): earlier v1-v4 builds accidentally rounded the top edges of some mounting holes (edge selection bug). Now the 2 mm fillet touches only the outer rim; all input hole cylinders verified present and unrounded. Base 689.0 cm3.

@@ -10,11 +10,13 @@ Two DS5160 servos tilt it, and an ESP32-S3 with an MPU6050 IMU controls them.
 | File | What it is |
 |---|---|
 | `original/Part_Studio_1.stl` | CAD export of the mechanism before optimization (7 December 2026). |
-| `optimized/NOMA_optimized_v2.step` / `.stl` | Newest lightweighted version: windows in the base plate and pockets under the top platform rim. Total volume goes from 955.0 to 826.6 cm³ (about 13% less). |
-| `optimized/NOTES.md` | Method, changes and limits of the optimization. |
+| `optimized/NOMA_optimized_v4.step` / `.stl` | Newest lightweighted version (v4): windows in the base plate and pockets under the top platform rim. |
+| `optimized/NOMA_v4_base.stl`, `NOMA_v4_top.stl` | The base plate and the top platform as separate files, for printing. |
+| `optimized/NOTES.md` | Changes and checks for v4. |
 
-The optimized version was made from a slightly newer STEP export than the original STL above.
-It is a 2D approximation with assumed loads and has **not** been checked with 3D FEA.
+The base plate goes from 773 to 689 cm³ and the top platform from 149 to 142 cm³.
+v4 includes two moved M3 servo holes (10 mm in -x) that the original STL above does not have.
+The optimization is a 2D approximation with assumed loads and has **not** been checked with 3D FEA or a test print.
 
 ### Firmware: `firmware/`
 
