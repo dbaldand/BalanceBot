@@ -1,0 +1,2 @@
+C:/Users/yusuf/OneDrive/Masaüstü/FALL26/COMP491/balancebot_firmware/CMakeFiles/edit_cache.dir
+C:/Users/yusuf/OneDrive/Masaüstü/FALL26/COMP491/balancebot_firmware/CMakeFiles/rebuild_cache.dir

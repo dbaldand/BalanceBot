@@ -1,0 +1,32 @@
+Command: cmake -G Ninja -B C:\Users\yusuf\OneDrive\Masaüstü\FALL26\COMP491\balancebot_firmware\build -DPYTHON_DEPS_CHECKED=1 -DPYTHON=C:\Users\yusuf\.espressif\python_env\idf6.0_py3.11_env\Scripts\python.exe -DESP_PLATFORM=1 -DCCACHE_ENABLE=True C:\Users\yusuf\OneDrive\Masaüstü\FALL26\COMP491\balancebot_firmware
+CMake Deprecation Warning at CMakeLists.txt:5 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+Traceback (most recent call last):
+  File "C:\Users\yusuf\esp\v6.0.3\esp-idf\tools\kconfig_new\prepare_kconfig_files.py", line 121, in <module>
+    main()
+  File "C:\Users\yusuf\esp\v6.0.3\esp-idf\tools\kconfig_new\prepare_kconfig_files.py", line 117, in main
+    _prepare_source_files(env, list_separator)
+  File "C:\Users\yusuf\esp\v6.0.3\esp-idf\tools\kconfig_new\prepare_kconfig_files.py", line 65, in _prepare_source_files
+    _write_source_file(env_dict['COMPONENT_KCONFIGS'], env_dict['COMPONENT_KCONFIGS_SOURCE_FILE'])
+  File "C:\Users\yusuf\esp\v6.0.3\esp-idf\tools\kconfig_new\prepare_kconfig_files.py", line 61, in _write_source_file
+    with open(config_file, 'w', encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:/Users/yusuf/OneDrive/Masa├╝st├╝/FALL26/COMP491/balancebot_firmware/kconfigs.in'
+ERROR: C:/Users/yusuf/esp/v6.0.3/esp-idf/Kconfig:333: 'C:/Users/yusuf/OneDrive/Masa├╝st├╝/FALL26/COMP491/balancebot_firmware/kconfigs_projbuild.in' not found (in 'source "$COMPONENT_KCONFIGS_PROJBUILD_SOURCE_FILE"'). Check that environment variables are set correctly (e.g. $srctree, which is unset or blank). Also note that unset environment variables expand to the empty string.
+CMake Error at C:/Users/yusuf/esp/v6.0.3/esp-idf/tools/cmake/kconfig.cmake:243 (message):
+  Failed to run kconfgen
+  (C:/Users/yusuf/.espressif/python_env/idf6.0_py3.11_env/Scripts/python.exe;-m;kconfgen;--list-separator=semicolon;--kconfig;C:/Users/yusuf/esp/v6.0.3/esp-idf/Kconfig;--sdkconfig-rename;C:/Users/yusuf/esp/v6.0.3/esp-idf/sdkconfig.rename;--config;C:/Users/yusuf/OneDrive/Masaüstü/FALL26/COMP491/balancebot_firmware/sdkconfig;--env;IDF_MINIMAL_BUILD=n;--env-file;C:/Users/yusuf/OneDrive/Masaüstü/FALL26/COMP491/balancebot_firmware/config.env).
+  Error 1
+Call Stack (most recent call first):
+  C:/Users/yusuf/esp/v6.0.3/esp-idf/tools/cmake/build.cmake:772 (__kconfig_generate_config)
+  C:/Users/yusuf/esp/v6.0.3/esp-idf/tools/cmake/project.cmake:773 (idf_build_process)
+  CMakeLists.txt:8 (project)
+
+
