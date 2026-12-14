@@ -38,7 +38,7 @@ def main() -> int:
         lines.append(msg)
 
     req = make_client()
-    log(f"=== Y2.2 Concurrency Test ({datetime.now(timezone.utc).isoformat()}) ===")
+    log(f"===Concurrency Test ({datetime.now(timezone.utc).isoformat()}) ===")
 
     # 1. Authenticate as Administrator
     try:
