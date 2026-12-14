@@ -1,0 +1,7 @@
+Raspberry Pi -> ESP32-S3
+Start byte (0x55)
+payload:
+	float target_roll
+	float target_pitch
+	uint8_t mode
+uint8_t crc8

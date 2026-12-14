@@ -1,0 +1,11 @@
+Core: Core 0 (Comms & System)
+Name (Task): vTaskRpiUartTx
+Period: 20 Hz (50 ms)
+Priority: Low-Middle Priority (Priority 2)
+Core Responsibilty: It packages the filtered platform tilt angles, stability score, and system health status, and sends them via UART1 TX to a ROS 2 node on the Raspberry Pi.
+
+
+
+
+
+

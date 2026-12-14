@@ -1,0 +1,5 @@
+Core: Core 1 (Real-Time Control)
+Name (Task): vTaskServoPidControl
+Period / Interrupt: 50 Hz – 100 Hz (Queue / Timer interrupted)
+Priority: Middle-High (Priority 4)
+Main Responsibilty: It retrieves current angles via xImuQueue and target set-point values ​​from the Raspberry Pi; it then executes a PID control algorithm and updates the angles of the DS5160 servos using the LEDC hardware PWM unit.
