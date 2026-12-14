@@ -1,0 +1,13 @@
+# NOT VALID: IMU was in a different orientation in this run (Omar, 11 Dec). Use run2 and run3.
+# Omar, 11 Dec 2026, servo_angle_test.ino, both servos up together from neutral N1=N2=1500 us, IMU on platform, hold 1500 ms. Transcribed from a screenshot.
+delta_us,servo1_us,servo2_us,roll_deg,pitch_deg,d_roll_deg,d_pitch_deg
+0,1500,1500,0.96,-6.12,0.00,0.00
+50,1550,1550,2.01,-7.03,1.05,-0.92
+100,1600,1600,2.79,-7.60,1.83,-1.48
+150,1650,1650,3.68,-8.48,2.72,-2.37
+200,1700,1700,4.65,-9.39,3.69,-3.28
+250,1750,1750,5.38,-9.89,4.42,-3.78
+300,1800,1800,6.38,-10.64,5.42,-4.52
+350,1850,1850,6.84,-11.21,5.88,-5.10
+400,1900,1900,7.60,-12.06,6.64,-5.94
+450,1950,1950,8.06,-12.54,7.10,-6.42
