@@ -17,6 +17,7 @@ from auth import (
     start_session,
     user_for_token,
 )
+from mission import QUEUED, TERMINAL_STATES
 from proposal import propose_schedule
 from robot_status import read_robot_status
 from station_edits import (
@@ -97,7 +98,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=["http://127.0.0.1:5173"],
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT"],
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Content-Type"],
     )
 
@@ -276,6 +277,29 @@ def create_app(
             connection.close()
         publish()
         return JSONResponse(status_code=201, content=record)
+
+    @app.delete("/api/deliveries/{delivery_id}")
+    def delete_delivery(delivery_id: str, request: Request):
+        _user, error = signed_in(request, ADMINISTRATOR)
+        if error:
+            return error
+        connection = connect(database_path)
+        try:
+            # Serialize with dispatch so a stale confirmation cannot remove a live mission.
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute("SELECT status FROM deliveries WHERE id = ?", (delivery_id,)).fetchone()
+            if row is None:
+                return JSONResponse(status_code=404, content={"message": "Order no longer exists."})
+            if row["status"] != QUEUED and row["status"] not in TERMINAL_STATES:
+                return JSONResponse(status_code=409, content={"message": "Active and paused orders cannot be deleted."})
+            connection.execute("DELETE FROM delivery_transitions WHERE delivery_id = ?", (delivery_id,))
+            connection.execute("DELETE FROM deliveries WHERE id = ?", (delivery_id,))
+            schedule = reschedule(connection)
+            connection.commit()
+        finally:
+            connection.close()
+        publish()
+        return {"id": delivery_id, "schedule": schedule}
 
     @app.post("/api/deliveries/{delivery_id}/cancel")
     def post_cancel(delivery_id: str, request: Request):

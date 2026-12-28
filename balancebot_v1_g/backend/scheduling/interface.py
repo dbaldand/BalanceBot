@@ -35,11 +35,20 @@ class MapPose:
 
 @dataclass(frozen=True)
 class MeasuredTravelTime:
-    """A duration taken from a real navigation run."""
+    """Travel duration with provenance. CSV durations have no timestamp."""
 
     seconds: float
-    measured_at: datetime
+    measured_at: datetime | None
     source: str
+    status: str = "measured"
+
+    def plus(self, other):
+        dates = [t for t in (self.measured_at, other.measured_at) if t]
+        estimated = "estimated" in (self.status, other.status)
+        return MeasuredTravelTime(
+            self.seconds + other.seconds, None if estimated else max(dates, default=None),
+            f"{self.source}; {other.source}", "estimated" if estimated else "measured",
+        )
 
     def __post_init__(self):
         if self.seconds < 0:
@@ -101,6 +110,8 @@ class ScheduleEntry:
     empty_travel_seconds: float | None = None
     deadline_violation_seconds: float | None = None
     reason: str = ""
+    pickup_status: str = ""
+    delivery_status: str = ""
 
 
 @dataclass(frozen=True)

@@ -1,3 +1,7 @@
+import csv
+import json
+from pathlib import Path
+from stations import station_id
 import math
 import sqlite3
 import uuid
@@ -57,68 +61,83 @@ def record_measurement(connection: sqlite3.Connection, body: object, stations: l
     return measurement, None
 
 
+DATA = Path(__file__).resolve().parents[1] / "experiments"
+
+
+def _read_routes(filename):
+    routes = {}
+    with (DATA / filename).open(newline="", encoding="utf-8-sig") as stream:
+        for row in csv.DictReader(stream):
+            if row.get("nav2_status", "SUCCEEDED") != "SUCCEEDED":
+                continue
+            pair = tuple(station_id(f"Office {int(row[key])}") for key in ("origin_office", "destination_office"))
+            seconds = float(row["duration_seconds"])
+            if pair in routes or pair[0] == pair[1] or not math.isfinite(seconds) or seconds <= 0:
+                raise ValueError(f"Invalid route in {filename}: {pair}")
+            routes[pair] = seconds
+    return routes
+
+
+ROUTES = _read_routes("office_travel_times.csv")
+RUNS = _read_routes("office_times_20261224_192939.csv")
+# Keep the superseded 0.15 m/s campaign in SQLite for historical reference.
+LEGACY_IDS = {run["measurementId"] for run in json.loads((DATA / "navigation_runs.json").read_text())["runs"]}
+
+
+class StoredTravelTimes:
+    """One snapshot per schedule, shared by all candidate orderings."""
+
+    def __init__(self, connection: sqlite3.Connection, stations: dict):
+        self.frame_id = stations["frameId"]
+        self.stations = stations["stations"]
+        self.times = {}
+        if stations.get("map") == "corridor_201a_doors_closed.yaml":
+            for pair, seconds in ROUTES.items():
+                for payload in PAYLOADS:
+                    measured = payload == "empty" and RUNS.get(pair) == seconds
+                    self.times[(*pair, payload)] = MeasuredTravelTime(
+                        seconds, None, "office_travel_times.csv", "measured" if measured else "estimated"
+                    )
+        for row in connection.execute("""
+            SELECT * FROM travel_measurements WHERE outcome = 'succeeded'
+            ORDER BY measured_at, id
+        """):
+            if row["id"] not in LEGACY_IDS:
+                key = (row["origin_id"], row["destination_id"], row["payload_status"])
+                self.times[key] = MeasuredTravelTime(
+                    row["duration_seconds"], datetime.fromisoformat(row["measured_at"]),
+                    f"travel-measurement:{row['id']}",
+                )
+
+    def by_id(self, origin, destination, payload):
+        if origin == destination:
+            return MeasuredTravelTime(0, None, "same office", "same_office")
+        return self.times.get((origin, destination, payload), NO_TRAVEL_MEASUREMENTS)
+
+    def lookup(self, origin: MapPose, destination: MapPose, payload: str | None = None) -> MeasuredTravelTime | Unavailable:
+        start = _station_id(self.stations, self.frame_id, origin)
+        end = _station_id(self.stations, self.frame_id, destination)
+        if start is None or end is None or payload not in PAYLOADS:
+            return NO_TRAVEL_MEASUREMENTS
+        return self.by_id(start, end, payload)
+
+
 def travel_matrix(connection: sqlite3.Connection, recorded: dict) -> dict:
-    offices = [{"id": station["id"], "name": station["name"]} for station in recorded["stations"]]
-    latest: dict[tuple[str, str, str], sqlite3.Row] = {}
-    rows = connection.execute(
-        """
-        SELECT origin_id, destination_id, payload_status, duration_seconds, measured_at
-        FROM travel_measurements
-        WHERE outcome = 'succeeded'
-        ORDER BY measured_at ASC, id ASC
-        """
-    ).fetchall()
-    for row in rows:
-        latest[(row["origin_id"], row["destination_id"], row["payload_status"])] = row
+    offices = [{"id": s["id"], "name": s["name"]} for s in recorded["stations"]]
+    times = StoredTravelTimes(connection, recorded)
     cells = []
     for origin in offices:
         for destination in offices:
             for payload in PAYLOADS:
-                found = latest.get((origin["id"], destination["id"], payload))
-                cells.append(
-                    {
-                        "originId": origin["id"],
-                        "destinationId": destination["id"],
-                        "payload": payload,
-                        "seconds": found["duration_seconds"] if found is not None else None,
-                        "measuredAt": found["measured_at"] if found is not None else None,
-                    }
-                )
+                leg = times.by_id(origin["id"], destination["id"], payload)
+                available = isinstance(leg, MeasuredTravelTime)
+                cells.append({
+                    "originId": origin["id"], "destinationId": destination["id"], "payload": payload,
+                    "seconds": leg.seconds if available else None,
+                    "status": leg.status if available else "unavailable",
+                    "measuredAt": leg.measured_at.isoformat() if available and leg.measured_at else None,
+                })
     return {"offices": offices, "cells": cells}
-
-
-class StoredTravelTimes:
-    """Successful stored runs, matched by direction and payload. Missing legs stay unavailable."""
-
-    def __init__(self, connection: sqlite3.Connection, stations: dict):
-        self.connection = connection
-        self.frame_id = stations["frameId"]
-        self.stations = stations["stations"]
-
-    def lookup(self, origin: MapPose, destination: MapPose, payload: str | None = None) -> MeasuredTravelTime | Unavailable:
-        if payload not in PAYLOADS:
-            return NO_TRAVEL_MEASUREMENTS
-        origin_id = _station_id(self.stations, self.frame_id, origin)
-        destination_id = _station_id(self.stations, self.frame_id, destination)
-        if origin_id is None or destination_id is None:
-            return NO_TRAVEL_MEASUREMENTS
-        row = self.connection.execute(
-            """
-            SELECT id, duration_seconds, measured_at
-            FROM travel_measurements
-            WHERE origin_id = ? AND destination_id = ? AND payload_status = ? AND outcome = 'succeeded'
-            ORDER BY measured_at DESC, id DESC
-            LIMIT 1
-            """,
-            (origin_id, destination_id, payload),
-        ).fetchone()
-        if row is None:
-            return NO_TRAVEL_MEASUREMENTS
-        return MeasuredTravelTime(
-            seconds=row["duration_seconds"],
-            measured_at=datetime.fromisoformat(row["measured_at"]),
-            source=f"travel-measurement:{row['id']}",
-        )
 
 
 def _station_id(stations: list[dict], frame_id: str, pose: MapPose) -> str | None:

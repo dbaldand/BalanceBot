@@ -74,7 +74,13 @@ npm run dev
 ```
 
 The interface is at `http://127.0.0.1:5173`.
+### One-Command Startup
 
+From the `balancebot_v1_g/` root directory, launch both the FastAPI backend (`http://127.0.0.1:8000`) and Vite frontend (`http://127.0.0.1:5173`) together:
+
+* **Windows (PowerShell):**
+  ```powershell
+  .\start.ps1
 ## Pending integration
 
 - The application does not undock the robot, launch Nav2, send a navigation goal, or cancel one. `backend/robot_status.py` reports the robot as disconnected. Battery, pose, and velocity on that status are empty. The active mission shown there comes from the delivery database.

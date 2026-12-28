@@ -118,11 +118,7 @@ def _travel_time(origin: MapPose, request: QueuedRequest, context: SchedulingCon
         return to_pickup
     if isinstance(to_destination, Unavailable):
         return to_destination
-    return MeasuredTravelTime(
-        seconds=to_pickup.seconds + to_destination.seconds,
-        measured_at=max(to_pickup.measured_at, to_destination.measured_at),
-        source=f"{to_pickup.source}; {to_destination.source}",
-    )
+    return to_pickup.plus(to_destination)
 
 
 def _pickup_distance(location: MapPose | Unavailable, request: QueuedRequest) -> float | None:
