@@ -16,6 +16,10 @@ export type ActiveMission = {
 
 export type RobotStatus = {
   connected: boolean;
+  hostname?: string | null;
+  docked?: boolean | null;
+  wheelsEnabled?: boolean | null;
+  scansLive?: boolean | null;
   batteryPercent: number | null;
   position: RobotPosition | null;
   velocity: RobotVelocity | null;

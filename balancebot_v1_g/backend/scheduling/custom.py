@@ -1,8 +1,8 @@
 """Custom sequence search over queued requests.
 
 Candidate orders are compared by deadline violations, total lateness, priority,
-waiting time, and empty robot travel. Those comparisons use measured travel
-times only. An active mission stays first. Queues of up to eight movable
+waiting time, and empty robot travel. Those comparisons use recorded or estimated travel
+times. An active mission stays first. Queues of up to eight movable
 requests are fully permuted; larger queues use bounded insertion search.
 """
 
@@ -298,11 +298,7 @@ def _timeline(sequence: tuple[QueuedRequest, ...], context: SchedulingContext) -
 
 
 def _entry(stop: _Stop, position: int, active_request_id: str | None) -> ScheduleEntry:
-    travel = MeasuredTravelTime(
-        seconds=stop.empty_travel.seconds + stop.loaded_travel.seconds,
-        measured_at=max(stop.empty_travel.measured_at, stop.loaded_travel.measured_at),
-        source=f"{stop.empty_travel.source}; {stop.loaded_travel.source}",
-    )
+    travel = stop.empty_travel.plus(stop.loaded_travel)
     protected = stop.request.id == active_request_id and position == 1
     prefix = "Active mission stays first and is not rescheduled. " if protected else ""
     deadline = (
@@ -329,6 +325,8 @@ def _entry(stop: _Stop, position: int, active_request_id: str | None) -> Schedul
         empty_travel_seconds=stop.empty_travel.seconds,
         deadline_violation_seconds=stop.violation_seconds,
         reason=reason,
+        pickup_status=stop.empty_travel.status,
+        delivery_status=stop.loaded_travel.status,
     )
 
 

@@ -1,3 +1,4 @@
+import { ReplayMarker } from "./Replay";
 import { useEffect, useRef } from "react";
 import { displayHeadingRadians, displayToWorld, worldToDisplay } from "./coordinates";
 import type { EditableStation } from "./editableStations";
@@ -76,7 +77,18 @@ export function MapView({
     if (!context) {
       return;
     }
-    context.putImageData(new ImageData(new Uint8ClampedArray(image.rgba), image.width, image.height), 0, 0);
+    // Tint only the display copy. Keep occupancy and placement data untouched.
+    const pixels = new Uint8ClampedArray(image.rgba);
+    const walls = [67, 47, 85];
+    const unknown = [233, 223, 207];
+    const floor = [255, 252, 246];
+    for (let i = 0; i < pixels.length; i += 4) {
+      const shade = pixels[i];
+      if (shade === 0) pixels.set(walls, i);
+      else if (shade === 205) pixels.set(unknown, i);
+      else if (shade >= 254) pixels.set(floor, i);
+    }
+    context.putImageData(new ImageData(pixels, image.width, image.height), 0, 0);
   }, [image]);
 
   const clientToWorld = (clientX: number, clientY: number) => {
@@ -107,7 +119,7 @@ export function MapView({
 
     const fit = () => {
       const bounds = viewport.getBoundingClientRect();
-      const padding = 32;
+      const padding = 8;
       const zoom = Math.min(
         Math.max(bounds.width - padding * 2, 1) / image.width,
         Math.max(bounds.height - padding * 2, 1) / image.height,
@@ -191,9 +203,12 @@ export function MapView({
     viewport.addEventListener("pointerup", endGesture);
     viewport.addEventListener("pointercancel", endGesture);
     viewport.addEventListener("balancebot-reset-view", onReset);
+    const resize = new ResizeObserver(fit);
+    resize.observe(viewport);
     fit();
 
     return () => {
+      resize.disconnect();
       viewport.removeEventListener("wheel", onWheel);
       viewport.removeEventListener("pointerdown", onPointerDown);
       viewport.removeEventListener("pointermove", onPointerMove);
@@ -212,6 +227,7 @@ export function MapView({
         style={{ width: image.width, height: image.height }}
       >
         <canvas ref={canvasRef} className="occupancy" aria-label="Corridor 201A occupancy map" />
+        <ReplayMarker origin={meta.origin} resolution={meta.resolution} height={sourceHeight} />
         {robot ? <RobotMarker robot={robot} meta={meta} sourceHeight={sourceHeight} frameId={frameId} /> : null}
         {stations.map((station, index) => {
           const point = worldToDisplay(station.x, station.y, meta.origin, meta.resolution, sourceHeight);

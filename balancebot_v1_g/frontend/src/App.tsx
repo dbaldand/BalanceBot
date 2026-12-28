@@ -1,3 +1,5 @@
+import { isReplayOrder, ReplayContext, ReplayStatus, useReplay } from "./map/Replay";
+import { Brand } from "./Brand";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import mapPgmUrl from "../../maps/corridor_201a_doors_closed.pgm?url";
 import mapYamlText from "../../maps/corridor_201a_doors_closed.yaml?raw";
@@ -18,8 +20,8 @@ import { StationPanel } from "./map/StationPanel";
 import type { StationFile } from "./map/stations";
 import { LoginForm } from "./auth/LoginForm";
 import { roleLabel, type SessionUser } from "./auth/session";
-import { DeliveryForm } from "./delivery/DeliveryForm";
-import { type TravelMatrixData } from "./delivery/TravelMatrix";
+import { RobotStatus as RobotPanel } from "./robot/RobotStatus";
+import { DeliveryForm, ProposedOrder, UserSchedule } from "./delivery/DeliveryForm";
 import { DISCONNECTED_ROBOT, robotMapPose, type RobotStatus } from "./robot/status";
 import {
   emptyDelivery,
@@ -58,7 +60,7 @@ function stationSignature(stations: EditableStation[]): string {
 }
 
 export function App() {
-  const meta = parseMapYaml(mapYamlText);
+  const meta = useMemo(() => parseMapYaml(mapYamlText), []);
   const [sourceImage, setSourceImage] = useState<PgmImage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [stations, setStations] = useState<EditableStation[]>(() => cloneStations(recordedStations));
@@ -74,7 +76,7 @@ export function App() {
   const [mapTarget, setMapTarget] = useState<MapTarget>("pickup");
   const [requests, setRequests] = useState<DeliveryRecord[]>([]);
   const [schedule, setSchedule] = useState<ProposedSchedule | null>(null);
-  const [travelTimes, setTravelTimes] = useState<TravelMatrixData | null>(null);
+  const [mapOpen, setMapOpen] = useState(true);
   const [robot, setRobot] = useState<RobotStatus>(DISCONNECTED_ROBOT);
   const [requestsNote, setRequestsNote] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -178,11 +180,33 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (user?.role !== "administrator") return;
+    let stopped = false;
+    let timer: number;
+    async function refreshRobot() {
+      try {
+        const response = await fetch("/api/robot", {
+          credentials: "include", cache: "no-store", signal: AbortSignal.timeout(3000),
+        });
+        const status = response.ok ? await response.json() : DISCONNECTED_ROBOT;
+        if (!stopped) setRobot(status);
+      } catch {
+        if (!stopped) setRobot(DISCONNECTED_ROBOT);
+      }
+      if (!stopped) timer = window.setTimeout(refreshRobot, 1500);
+    }
+    void refreshRobot();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [user]);
+
+  useEffect(() => {
     if (!user) {
       return;
     }
     let stopped = false;
-    const administrator = user.role === "administrator";
 
     async function loadQueue() {
       try {
@@ -202,34 +226,7 @@ export function App() {
           setSchedule(payload.schedule ?? null);
           setRequestsNote(null);
         }
-        if (!stopped && administrator) {
-          try {
-            const times = await fetch("/api/travel-times", { credentials: "include" });
-            if (!stopped && times.ok) {
-              setTravelTimes((await times.json()) as TravelMatrixData);
-            }
-          } catch {
-            if (!stopped) {
-              setTravelTimes(null);
-            }
-          }
-        } else if (!stopped) {
-          setTravelTimes(null);
-        }
-        if (!stopped) {
-          try {
-            const robotResponse = await fetch("/api/robot", { credentials: "include" });
-            if (!stopped && robotResponse.ok) {
-              setRobot((await robotResponse.json()) as RobotStatus);
-            } else if (!stopped) {
-              setRobot(DISCONNECTED_ROBOT);
-            }
-          } catch {
-            if (!stopped) {
-              setRobot(DISCONNECTED_ROBOT);
-            }
-          }
-        }
+
       } catch {
         if (!stopped) {
           setRequestsNote("Could not load saved requests.");
@@ -363,7 +360,7 @@ export function App() {
 
   async function changeRequest(
     id: string,
-    action: "cancel" | "confirm-pickup" | "confirm-delivery" | "dispatch" | "pause" | "resume" | "fail",
+    action: "delete" | "cancel" | "confirm-pickup" | "confirm-delivery" | "dispatch" | "pause" | "resume" | "fail",
     reason?: string,
   ) {
     const key = `${id}:${action}`;
@@ -373,6 +370,7 @@ export function App() {
     pendingActionRef.current = key;
     setPendingAction(key);
     const failure = {
+      delete: "Could not delete the order.",
       cancel: "Could not cancel the request.",
       "confirm-pickup": "Could not confirm pickup.",
       "confirm-delivery": "Could not confirm delivery.",
@@ -383,11 +381,12 @@ export function App() {
     }[action];
     setDeliveryNotice(null);
     try {
-      const response = await fetch(`/api/deliveries/${id}/${action}`, {
-        method: "POST",
+      const deleting = action === "delete";
+      const response = await fetch(`/api/deliveries/${id}${deleting ? "" : "/" + action}`, {
+        method: deleting ? "DELETE" : "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(reason === undefined ? {} : { reason }),
+        body: deleting ? undefined : JSON.stringify(reason === undefined ? {} : { reason }),
       });
       const payload = (await response.json().catch(() => null)) as
         | (DeliveryRecord & { message?: string; errors?: { reason?: string }; schedule?: ProposedSchedule })
@@ -396,7 +395,9 @@ export function App() {
         setDeliveryNotice(payload?.errors?.reason ?? payload?.message ?? failure);
         return;
       }
-      setRequests((current) => current.map((item) => (item.id === payload.id ? payload : item)));
+      setRequests((current) => deleting
+        ? current.filter((item) => item.id !== id)
+        : current.map((item) => (item.id === payload.id ? payload : item)));
       if (payload.schedule) {
         setSchedule(payload.schedule);
       }
@@ -550,8 +551,9 @@ export function App() {
     setUser(null);
     setEditing(false);
     setRequests([]);
+    setDelivery(emptyDelivery());
+    setDeliveryErrors({});
     setSchedule(null);
-    setTravelTimes(null);
     setRobot(DISCONNECTED_ROBOT);
     setDeliveryNotice(null);
   }
@@ -575,6 +577,11 @@ export function App() {
     setDirty(true);
   }
 
+  const eligible = user?.role === "delivery" && !editing && !!rotated && requests.some(r =>
+    isReplayOrder(r.id) && r.mine && r.status === "Queued"
+    && r.pickupId === "recorded:Office 1" && r.destinationId === "recorded:Office 2");
+  const { preview, play, stop } = useReplay(eligible);
+
   if (!user) {
     return (
       <div className="sign-in-screen">
@@ -587,24 +594,22 @@ export function App() {
     );
   }
 
+  const admin = user.role === "administrator";
+  const visibleRequests = admin ? requests : requests.filter((request) => request.mine);
+
   return (
     <div className="app">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Corridor 201A</p>
-          <h1>Office map</h1>
+          <Brand /><span className="subtitle">{admin ? "Delivery dashboard" : "My deliveries"}</span>
         </div>
         <div className="topbar-meta">
-          <span>{meta.resolution.toFixed(2)} m/cell</span>
-          <span>map frame</span>
-          <button type="button" onClick={resetMapView}>
-            Reset view
-          </button>
           {user?.role === "administrator" ? (
             <button
               type="button"
               className={editing ? "primary" : ""}
               onClick={() => {
+                setMapOpen(true);
                 setEditing((current) => !current);
                 setConfirmDelete(false);
                 setConfirmRestore(false);
@@ -613,7 +618,7 @@ export function App() {
               {editing ? "Done" : "Edit stations"}
             </button>
           ) : null}
-          {user ? <span>{user.name} · {roleLabel(user.role)}</span> : null}
+          <span>{user.role === "administrator" ? "Administrator Baldan" : `${user.name} · ${roleLabel(user.role)}`}</span>
           {user ? (
             <button type="button" onClick={() => void signOut()}>
               Log out
@@ -621,28 +626,53 @@ export function App() {
           ) : null}
         </div>
       </header>
-      <main className="workspace">
+      <ReplayContext.Provider value={preview}>
+      <main className={editing ? "workspace editing-layout" : "workspace"}>
         {error ? <p className="load-error">{error}</p> : null}
-        {rotated && sourceImage ? (
-          <MapView
-            image={rotated}
-            sourceHeight={sourceImage.height}
-            meta={meta}
-            stations={stations}
-            frameId="map"
-            robot={robotMapPose(robot)}
-            editing={editing}
-            selectedId={selectedId}
-            pickupId={delivery.pickupId || null}
-            destinationId={delivery.destinationId || null}
-            onSelect={onMarkerSelect}
-            onPlace={onPlace}
-            onMove={onMove}
-          />
-        ) : (
-          <div className="viewport placeholder">{error ? null : "Loading occupancy map"}</div>
-        )}
-        {editing ? (
+        <div className="overview">
+          {!admin && schedule && <UserSchedule schedule={schedule} requests={visibleRequests} />}
+          <section className="map-box">
+            <div className="map-tools">
+              <h2>Corridor 201A</h2>
+              <small>{stations.length} offices{admin && ` · ${meta.resolution.toFixed(2)} m/cell`}</small>
+              {mapOpen && <button type="button" onClick={resetMapView}>Reset view</button>}
+              <button type="button" aria-expanded={mapOpen} aria-controls="floor-map"
+                onClick={() => setMapOpen(!mapOpen)}>{mapOpen ? "Collapse map" : "Expand map"}</button>
+            </div>
+            {eligible && <div className="replay-controls">
+              <strong>Office 1 → Office 2</strong>
+              {preview && <ReplayStatus remaining={preview.remaining} />}
+              <button type="button" onClick={() => {
+                if (preview) stop();
+                else { setMapOpen(true); play(); }
+              }}>{preview ? "Close" : "View route"}</button>
+            </div>}
+            <div id="floor-map" hidden={!mapOpen}>
+              {rotated && sourceImage ? (
+                <MapView
+                  image={rotated}
+                  sourceHeight={sourceImage.height}
+                  meta={meta}
+                  stations={stations}
+                  frameId="map"
+                  robot={admin ? robotMapPose(robot) : null}
+                  editing={editing}
+                  selectedId={selectedId}
+                  pickupId={delivery.pickupId || null}
+                  destinationId={delivery.destinationId || null}
+                  onSelect={onMarkerSelect}
+                  onPlace={onPlace}
+                  onMove={onMove}
+                />
+              ) : (
+                <div className="viewport placeholder">{error ? null : "Loading occupancy map"}</div>
+              )}
+            </div>
+          </section>
+          {admin && !editing && <RobotPanel status={robot} />}
+          {admin && !editing && schedule && <ProposedOrder schedule={schedule} />}
+        </div>
+        {admin && editing ? (
         <StationPanel
           stations={stations}
           selected={selected}
@@ -674,19 +704,17 @@ export function App() {
             draft={delivery}
             errors={deliveryErrors}
             mapTarget={mapTarget}
-            requests={requests}
-            schedule={schedule}
+            requests={visibleRequests}
             requestsNote={requestsNote}
             submitting={submitting}
             notice={deliveryNotice}
             pendingAction={pendingAction}
             requesterName={user.name}
             administrator={user.role === "administrator"}
-            travelTimes={travelTimes}
-            robot={robot}
             onChange={changeDelivery}
             onMapTarget={setMapTarget}
             onSubmit={submitDelivery}
+            onDelete={(id) => void changeRequest(id, "delete")}
             onCancel={(id) => void changeRequest(id, "cancel")}
             onConfirmPickup={(id) => void changeRequest(id, "confirm-pickup")}
             onConfirmDelivery={(id) => void changeRequest(id, "confirm-delivery")}
@@ -697,6 +725,7 @@ export function App() {
           />
         )}
       </main>
+      </ReplayContext.Provider>
     </div>
   );
 }

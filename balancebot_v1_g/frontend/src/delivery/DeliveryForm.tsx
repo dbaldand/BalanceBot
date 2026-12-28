@@ -1,3 +1,5 @@
+import { isReplayOrder, ReplayContext, ReplayStatus, useRequestReplay } from "../map/Replay";
+import { useContext } from "react";
 import { useState, type FormEvent } from "react";
 import type { EditableStation } from "../map/editableStations";
 import { stationNavigationLabel } from "../map/stationStatus";
@@ -10,9 +12,6 @@ import {
   type MapTarget,
   type ProposedSchedule,
 } from "./request";
-import { TravelMatrix, type TravelMatrixData } from "./TravelMatrix";
-import { RobotStatus } from "../robot/RobotStatus";
-import type { RobotStatus as RobotState } from "../robot/status";
 
 type DeliveryFormProps = {
   stations: EditableStation[];
@@ -20,18 +19,16 @@ type DeliveryFormProps = {
   errors: DeliveryErrors;
   mapTarget: MapTarget;
   requests: DeliveryRecord[];
-  schedule: ProposedSchedule | null;
   requestsNote: string | null;
   submitting: boolean;
   notice: string | null;
   requesterName: string;
   administrator: boolean;
-  travelTimes: TravelMatrixData | null;
-  robot: RobotState;
   onChange: (draft: DeliveryDraft) => void;
   onMapTarget: (target: MapTarget) => void;
   onSubmit: () => void;
   pendingAction: string | null;
+  onDelete: (id: string) => void;
   onCancel: (id: string) => void;
   onConfirmPickup: (id: string) => void;
   onConfirmDelivery: (id: string) => void;
@@ -55,18 +52,16 @@ export function DeliveryForm({
   errors,
   mapTarget,
   requests,
-  schedule,
   requestsNote,
   submitting,
   notice,
   requesterName,
   administrator,
-  travelTimes,
-  robot,
   onChange,
   onMapTarget,
   onSubmit,
   pendingAction,
+  onDelete,
   onCancel,
   onConfirmPickup,
   onConfirmDelivery,
@@ -83,16 +78,17 @@ export function DeliveryForm({
   }
 
   return (
-    <aside className="panel">
+    <div className="dashboard-content">
+      <aside className="panel order-form">
       <div className="panel-heading">
-        <h2>Delivery</h2>
+        <h2>New delivery</h2>
         <p className="hint">
           {mapTarget === "pickup"
             ? "Click an office on the map to set the pickup, or choose it below."
             : "Click an office on the map to set the destination, or choose it below."}
         </p>
       </div>
-      <RobotStatus status={robot} />
+
       <div className="legend" aria-hidden="true">
         <span>
           <i className="swatch pickup" /> Pickup
@@ -194,12 +190,12 @@ export function DeliveryForm({
           {errors.deadline ? <span className="field-error">{errors.deadline}</span> : null}
         </label>
         <button type="submit" className="primary" disabled={submitting}>
-          Submit
+          Submit request
         </button>
       </form>
-      {schedule ? <ProposedOrder schedule={schedule} /> : null}
-      <section className="request-list" aria-label="Shared request queue">
-        <h3>Queue</h3>
+      </aside>
+      <section className="request-list queue" aria-label={administrator ? "Shared request queue" : "My orders"}>
+        <h3>{administrator ? "Orders" : "My orders"} <span className="count">{requests.length}</span></h3>
         {requestsNote ? <p className="placement-message">{requestsNote}</p> : null}
         {requests.length === 0 ? (
           <p className="hint">No delivery requests yet.</p>
@@ -210,6 +206,7 @@ export function DeliveryForm({
                 key={request.id}
                 request={request}
                 pendingAction={pendingAction}
+                onDelete={onDelete}
                 onCancel={onCancel}
                 onConfirmPickup={onConfirmPickup}
                 onConfirmDelivery={onConfirmDelivery}
@@ -223,16 +220,54 @@ export function DeliveryForm({
           </ol>
         )}
       </section>
-      {administrator && travelTimes ? <TravelMatrix matrix={travelTimes} /> : null}
-    </aside>
+    </div>
   );
 }
 
-function ProposedOrder({ schedule }: { schedule: ProposedSchedule }) {
+export function UserSchedule({ schedule, requests }: { schedule: ProposedSchedule; requests: DeliveryRecord[] }) {
+  const preview = useContext(ReplayContext);
+  const mine = new Map(requests.map((request) => [request.id, request]));
+  const entries = schedule.entries.filter((entry) => mine.has(entry.requestId));
+  return (
+    <section className="request-list personal-schedule" aria-label="My schedule">
+      <h3>My schedule <span className="count">{entries.length}</span></h3>
+      {!schedule.available ? (
+        <p className="hint">Delivery estimates are unavailable right now. Check My orders for status updates.</p>
+      ) : entries.length === 0 ? (
+        <p className="hint">Submit a request to see your queue position and estimated delivery time.</p>
+      ) : (
+        <ol>
+          {entries.map((entry) => {
+            const order = mine.get(entry.requestId)!;
+            const replay = isReplayOrder(entry.requestId) ? preview : null;
+            const paused = order.status === "Paused";
+            return (
+              <li key={entry.requestId} className="request-card">
+                <p className="request-meta">
+                  {replay ? <ReplayStatus remaining={replay.remaining} /> : <span className={statusClass(order.status)}>{order.status}</span>}
+                  <span>Position {entry.position} of {schedule.entries.length}</span>
+                  <span>{entry.priority}</span>
+                </p>
+                <p className="request-route">{entry.pickupName} → {entry.destinationName}</p>
+                <p>{order.quantityMl} mL · {order.liquid}</p>
+                {!replay && <p className="personal-eta">{paused ? "Delivery paused" : entry.estimatedDelivery
+                  ? `Estimated delivery · ${formatDeadline(entry.estimatedDelivery)}` : "Awaiting estimate"}</p>}
+                <p className="hint">Requested by {formatDeadline(order.deadline)}</p>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+export function ProposedOrder({ schedule }: { schedule: ProposedSchedule }) {
+  const preview = useContext(ReplayContext);
   const summary = schedule.reasons.filter((reason) => schedule.entries.every((entry) => entry.reason !== reason));
   return (
     <section className="request-list" aria-label="Proposed order">
-      <h3>Proposed order</h3>
+      <h3>Proposed order <span className="count">{schedule.entries.length}</span></h3>
       {!schedule.available ? (
         <p className="hint">{schedule.message}</p>
       ) : schedule.entries.length === 0 ? (
@@ -248,18 +283,19 @@ function ProposedOrder({ schedule }: { schedule: ProposedSchedule }) {
                 </p>
                 <p className="request-meta">
                   <span>{entry.priority}</span>
-                  {entry.estimatedDelivery ? <span>Estimated delivery {formatDeadline(entry.estimatedDelivery)}</span> : null}
+                  <span>{entry.travelSeconds} s travel · {entry.travelStatus}</span>
+                  {preview && isReplayOrder(entry.requestId) ? <ReplayStatus remaining={preview.remaining} /> : entry.estimatedDelivery ? <span>ETA {formatDeadline(entry.estimatedDelivery)}</span> : null}
                 </p>
-                <p className="hint">{entry.reason}</p>
+                <details><summary>Timing details</summary><p className="hint">{entry.reason}</p></details>
               </li>
             ))}
           </ol>
           {summary.length > 0 ? (
-            <ul className="schedule-reasons">
+            <details><summary>Scheduling logic</summary><ul className="schedule-reasons">
               {summary.map((reason) => (
                 <li key={reason}>{reason}</li>
               ))}
-            </ul>
+            </ul></details>
           ) : null}
         </>
       )}
@@ -278,6 +314,7 @@ const PAUSABLE = new Set<DeliveryStatus>([
 function RequestCard({
   request,
   pendingAction,
+  onDelete,
   onCancel,
   onConfirmPickup,
   onConfirmDelivery,
@@ -289,6 +326,7 @@ function RequestCard({
 }: {
   request: DeliveryRecord;
   pendingAction: string | null;
+  onDelete: (id: string) => void;
   onCancel: (id: string) => void;
   onConfirmPickup: (id: string) => void;
   onConfirmDelivery: (id: string) => void;
@@ -301,6 +339,7 @@ function RequestCard({
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
   const busy = pendingAction?.startsWith(`${request.id}:`) ?? false;
+  const replay = useRequestReplay(request.id);
   const canOperate = !isTerminal(request.status);
 
   function submitFailure(event: FormEvent) {
@@ -325,7 +364,7 @@ function RequestCard({
         <span>Deadline {formatDeadline(request.deadline)}</span>
       </p>
       <p className="request-meta">
-        <span className={statusClass(request.status)}>{request.status}</span>
+        {replay ? <ReplayStatus remaining={replay.remaining} /> : <span className={statusClass(request.status)}>{request.status}</span>}
         <span>
           {request.quantityMl} mL {request.liquid}
         </span>
@@ -336,6 +375,14 @@ function RequestCard({
         </p>
       ) : null}
       <MissionHistory transitions={request.transitions} />
+      {administrator && (request.status === "Queued" || isTerminal(request.status)) ? (
+        <button type="button" className="delete-order" disabled={busy}
+          onClick={() => {
+            if (window.confirm(`Delete ${request.requesterName}'s order from ${request.pickupName} to ${request.destinationName}? This permanently removes the order and its history.`)) {
+              onDelete(request.id);
+            }
+          }}>Delete</button>
+      ) : null}
       {request.mine && (request.status === "Queued" || request.status === "Awaiting Loading" || request.status === "Awaiting Unloading") ? (
         <div className="request-actions">
           {request.status === "Queued" ? (
@@ -403,8 +450,7 @@ function MissionHistory({ transitions }: { transitions: DeliveryRecord["transiti
     return null;
   }
   return (
-    <section className="mission-history" aria-label="Mission history">
-      <h4>History</h4>
+    <details className="mission-history"><summary>History</summary>
       <ol>
         {transitions.map((transition) => (
           <li key={`${transition.at}:${transition.from ?? ""}:${transition.to}`}>
@@ -414,7 +460,7 @@ function MissionHistory({ transitions }: { transitions: DeliveryRecord["transiti
           </li>
         ))}
       </ol>
-    </section>
+    </details>
   );
 }
 
@@ -429,7 +475,7 @@ function statusClass(status: DeliveryStatus): string {
   if (status === "Failed" || status === "Cancelled") {
     return "tag cancelled";
   }
-  return "tag pending";
+  return status === "Queued" ? "tag pending" : status === "Paused" ? "tag delayed" : "tag active";
 }
 
 function OfficeField({

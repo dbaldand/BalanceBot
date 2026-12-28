@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -363,19 +364,23 @@ class ConstantTravel:
 
 
 class ScheduleApiTests(unittest.TestCase):
-    def test_missing_measurements_show_insufficient_travel_data(self):
+    def test_csv_eta_and_dynamic_reordering(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        client = login(TestClient(create_app(Path(directory.name) / "deliveries.sqlite", STATIONS_PATH)))
-        created = client.post("/api/deliveries", json=valid_body())
-        self.assertEqual(created.status_code, 201)
-        schedule = created.json()["schedule"]
-        self.assertFalse(schedule["available"])
-        self.assertEqual(schedule["message"], "Insufficient travel data")
-        self.assertEqual(schedule["entries"], [])
-
-        listed = client.get("/api/deliveries")
-        self.assertEqual(listed.json()["schedule"]["message"], "Insufficient travel data")
+        now = datetime.fromisoformat("2026-12-24T12:00:00+03:00")
+        client = login(TestClient(create_app(Path(directory.name) / "deliveries.sqlite", STATIONS_PATH, now=now)))
+        first = client.post("/api/deliveries", json=valid_body()).json()
+        entry = first["schedule"]["entries"][0]
+        self.assertEqual(entry["pickupSeconds"], 0)
+        self.assertEqual(entry["travelSeconds"], 371.290)
+        self.assertEqual(entry["deliveryStatus"], "estimated")
+        self.assertEqual(entry["estimatedDelivery"], (now + timedelta(seconds=371.29)).isoformat(timespec="seconds"))
+        second = client.post("/api/deliveries", json=valid_body(destinationId=station_id("Office 2"))).json()
+        entries = client.get("/api/deliveries").json()["schedule"]["entries"]
+        self.assertEqual([e["requestId"] for e in entries], [second["id"], first["id"]])
+        self.assertEqual(entries[1]["pickupSeconds"], 49.409)
+        self.assertEqual(entries[1]["pickupStatus"], "estimated")
+        self.assertEqual(entries[1]["estimatedDelivery"], (now + timedelta(seconds=470.108)).isoformat(timespec="seconds"))
 
     def test_submit_cancel_complete_and_delay_reschedule_without_moving_the_active_mission(self):
         directory = tempfile.TemporaryDirectory()
@@ -631,6 +636,20 @@ class MissionStateTests(unittest.TestCase):
         self.assertIsNone(resumed.json()["resumesTo"])
         self.assertEqual(resumed.json()["transitions"][-1]["reason"], RESTART_RESUME_REASON)
 
+    def test_robot_snapshot_expires(self):
+        import os
+        import json
+        snapshot = self.database.with_name(".telemetry.json")
+        snapshot.write_text(json.dumps(dict(hostname="test", batteryPercent=36, docked=True,
+            position={"frameId": "odom"}, velocity=None, wheelsEnabled=True, scansLive=False)))
+        live = self.client.get("/api/robot").json()
+        self.assertTrue(live["connected"])
+        self.assertEqual(live["batteryPercent"], 36)
+        os.utime(snapshot, (1, 1))
+        stale = self.client.get("/api/robot").json()
+        self.assertFalse(stale["connected"])
+        self.assertIsNone(stale["position"])
+
     def test_robot_status_reports_no_telemetry_and_the_real_active_mission(self):
         anonymous = TestClient(self.app).get("/api/robot")
         self.assertEqual(anonymous.status_code, 401)
@@ -655,6 +674,24 @@ class MissionStateTests(unittest.TestCase):
         self.assertEqual(mission["activeMission"]["destinationName"], "Office 6")
         self.assertEqual(mission["activeMission"]["status"], "Dispatched")
 
+    def test_admin_delete_protects_active_and_paused_orders(self):
+        def create():
+            return self.client.post("/api/deliveries", json=valid_body()).json()["id"]
+
+        first, second = create(), create()
+        url = f"/api/deliveries/{first}"
+        self.assertEqual(self.client.delete(url).status_code, 403)
+        self.assertEqual(self.admin.post(url + "/dispatch").status_code, 200)
+        self.assertEqual(self.admin.delete(url).status_code, 409)
+        self.assertEqual(self.admin.post(url + "/pause", json={}).status_code, 200)
+        self.assertEqual(self.admin.delete(url).status_code, 409)
+        self.assertEqual(self.admin.delete(f"/api/deliveries/{second}").status_code, 200)
+        self.assertEqual(self.admin.post(url + "/fail", json={"reason": "test"}).status_code, 200)
+        self.assertEqual(self.admin.delete(url).json()["schedule"]["entries"], [])
+        self.assertEqual(self.admin.delete(url).status_code, 404)
+        with closing(sqlite3.connect(self.database)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM delivery_transitions").fetchone()[0], 0)
+
     def test_stored_travel_times_are_directional_and_schedule_successful_runs_only(self):
         recorded_hash = hashlib.sha1(STATIONS_PATH.read_bytes()).hexdigest()
         self.assertEqual(self.client.get("/api/travel-times").status_code, 403)
@@ -662,7 +699,10 @@ class MissionStateTests(unittest.TestCase):
         matrix = self.admin.get("/api/travel-times")
         self.assertEqual(matrix.status_code, 200)
         self.assertEqual([office["name"] for office in matrix.json()["offices"]], [f"Office {index}" for index in range(1, 8)])
-        self.assertTrue(all(cell["seconds"] is None for cell in matrix.json()["cells"]))
+        data = matrix.json()["cells"]
+        self.assertEqual(sum(cell["status"] == "measured" for cell in data), 6)
+        self.assertEqual(sum(cell["status"] == "estimated" for cell in data), 78)
+        self.assertEqual(sum(cell["seconds"] == 0 for cell in data), 14)
 
         loaded = self.admin.post(
             "/api/travel-measurements",
@@ -686,8 +726,8 @@ class MissionStateTests(unittest.TestCase):
             for cell in self.admin.get("/api/travel-times").json()["cells"]
         }
         self.assertEqual(cells[(station_id("Office 1"), station_id("Office 6"), "loaded")]["seconds"], 18.5)
-        self.assertIsNone(cells[(station_id("Office 6"), station_id("Office 1"), "loaded")]["seconds"])
-        self.assertIsNone(cells[(station_id("Office 1"), station_id("Office 6"), "empty")]["seconds"])
+        self.assertEqual(cells[(station_id("Office 6"), station_id("Office 1"), "loaded")]["seconds"], 371.29)
+        self.assertEqual(cells[(station_id("Office 1"), station_id("Office 6"), "empty")]["seconds"], 371.29)
         self.assertEqual(cells[(station_id("Office 3"), station_id("Office 1"), "empty")]["seconds"], 11)
         self.assertEqual(cells[(station_id("Office 3"), station_id("Office 1"), "loaded")]["seconds"], 9)
 
@@ -695,7 +735,7 @@ class MissionStateTests(unittest.TestCase):
         office_3 = next(station for station in stations["stations"] if station["name"] == "Office 3")
         robot = MapPose(office_3["x"], office_3["y"], office_3["yawRad"], stations["frameId"])
         created = self.client.post("/api/deliveries", json=valid_body(liquid="Sample"))
-        self.assertEqual(created.json()["schedule"]["message"], "Insufficient travel data")
+        self.assertEqual(created.json()["schedule"]["entries"][0]["travelSeconds"], 18.5)
         moment = datetime.fromisoformat("2026-12-10T18:00:00+03:00")
         connection = connect(self.database)
         try:

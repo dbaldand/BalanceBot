@@ -63,6 +63,10 @@ export type ProposedStop = {
   pickupName: string;
   destinationName: string;
   priority: Priority;
+  travelSeconds: number;
+  travelStatus: string;
+  pickupStatus: string;
+  deliveryStatus: string;
   estimatedDelivery: string | null;
   reason: string;
 };

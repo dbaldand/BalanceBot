@@ -1,0 +1,7 @@
+origin_office,destination_office,duration_seconds,nav2_status,peak_command_mps
+1,2,49.409,SUCCEEDED,0.25
+2,3,110.731,SUCCEEDED,0.25
+3,4,78.715,SUCCEEDED,0.25
+4,5,61.127,SUCCEEDED,0.25
+5,6,71.308,SUCCEEDED,0.25
+6,7,54.757,SUCCEEDED,0.25

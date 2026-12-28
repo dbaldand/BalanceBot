@@ -3,23 +3,35 @@ import type { RobotStatus as RobotState } from "./status";
 export function RobotStatus({ status }: { status: RobotState }) {
   return (
     <section className="detail robot-status" aria-label="Robot status">
-      <h3>Robot</h3>
+      <h3>Robot {status.connected && status.hostname ? `· ${status.hostname}` : ""}</h3>
       <dl>
         <div>
           <dt>Connection</dt>
-          <dd>{status.connected ? "Connected" : "Disconnected"}</dd>
+          <dd className={status.connected ? "online" : ""}>{status.connected ? "Connected" : "Disconnected"}</dd>
         </div>
         <div>
           <dt>Battery</dt>
           <dd>{!status.connected || status.batteryPercent === null ? "Unavailable" : `${status.batteryPercent}%`}</dd>
         </div>
         <div>
-          <dt>Position</dt>
+          <dt>{status.position?.frameId === "odom" ? "Odometry" : "Position"}</dt>
           <dd>{formatPosition(status)}</dd>
         </div>
         <div>
           <dt>Velocity</dt>
           <dd>{formatVelocity(status)}</dd>
+        </div>
+        <div>
+          <dt>Dock</dt>
+          <dd>{status.docked == null ? "Unavailable" : status.docked ? "Docked" : "Undocked"}</dd>
+        </div>
+        <div>
+          <dt>Wheels</dt>
+          <dd>{status.wheelsEnabled == null ? "Unavailable" : status.wheelsEnabled ? "Enabled" : "Disabled"}</dd>
+        </div>
+        <div>
+          <dt>LiDAR</dt>
+          <dd>{status.scansLive == null ? "Unavailable" : status.scansLive ? "Streaming" : "No scans"}</dd>
         </div>
         <div>
           <dt>Active mission</dt>
@@ -67,5 +79,5 @@ function formatUpdated(updatedAt: string | null): string {
   if (Number.isNaN(time.getTime())) {
     return "Unavailable";
   }
-  return time.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return time.toLocaleTimeString();
 }

@@ -1,3 +1,4 @@
+import { Brand } from "../Brand";
 import { useState, type FormEvent } from "react";
 import type { SessionUser } from "./session";
 
@@ -34,7 +35,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn: (user: SessionUser) => v
   return (
     <form className="login-card" onSubmit={submit}>
       <div className="login-brand">
-        <h1>BalanceBot</h1>
+        <Brand />
         <p className="login-subtitle">Autonomous Liquid Delivery System</p>
       </div>
       <h2>Sign in</h2>
@@ -57,7 +58,6 @@ export function LoginForm({ onSignedIn }: { onSignedIn: (user: SessionUser) => v
       <button type="submit" className="primary" disabled={pending}>
         Sign in
       </button>
-      <p className="hint">Local accounts: delivery / delivery, and admin / admin.</p>
     </form>
   );
 }
