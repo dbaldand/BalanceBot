@@ -2,13 +2,13 @@
 
 ## Office delivery software
 
-The [BalanceBot web app](balancebot_v1_g/) helps operators plan drink deliveries for a TurtleBot 4. Operators select pickup and drop-off stations on the corridor 201a map, review the proposed delivery order, and track each request through completion.
+The [BalanceBot web app](software/) helps operators plan drink deliveries for a TurtleBot 4. Operators select pickup and drop-off stations on the corridor 201a map, review the proposed delivery order, and track each request through completion.
 
-- **Delivery planning.** The scheduler uses [office travel times](balancebot_v1_g/experiments/office_travel_times.csv) to compare routes. It distinguishes measured times from estimates.
+- **Delivery planning.** The scheduler uses [office travel times](software/experiments/office_travel_times.csv) to compare routes. It distinguishes measured times from estimates.
 - **Map and replay.** The React and TypeScript interface shows office locations and can replay a recorded trip from Office 1 to Office 2. Administrators can adjust station positions.
-- **Robot status.** The optional [telemetry bridge](balancebot_v1_g/backend/telemetry_bridge.py) reads robot data over SSH. The dashboard and replay work independently of navigation. The app sends no motion commands.
+- **Robot status.** The optional [telemetry bridge](software/backend/telemetry_bridge.py) reads robot data over SSH. The dashboard and replay work independently of navigation. The app sends no motion commands.
 
-The [FastAPI backend](balancebot_v1_g/backend/) stores requests and mission updates in SQLite. The [software guide](balancebot_v1_g/README.md) covers the ROS 2 Jazzy and Nav2 setup, localization, and physical robot trials.
+The [FastAPI backend](software/backend/) stores requests and mission updates in SQLite. The [software guide](software/README.md) covers the ROS 2 Jazzy and Nav2 setup, localization, and physical robot trials.
 
 ### Run the web app locally
 
@@ -16,10 +16,26 @@ Install Python 3 and Node.js with npm. From the repository root, run the command
 
 | System | Command |
 | --- | --- |
-| macOS, Linux, or WSL2 | `bash balancebot_v1_g/start.sh` |
-| Windows PowerShell | `.\balancebot_v1_g\start.ps1` |
+| macOS, Linux, or WSL2 | `bash software/start.sh` |
+| Windows PowerShell | `.\software\start.ps1` |
 
 The launcher installs dependencies on the first run and starts both servers. Open the [dashboard](http://127.0.0.1:5173) or the [API documentation](http://127.0.0.1:8000/docs).
+
+## Repository guide
+
+| Directory | Contents |
+| --- | --- |
+| [software](software/) | Delivery dashboard, API, scheduler, maps, ROS 2 configuration and tests |
+| [firmware](firmware/) | [ESP-IDF project](firmware/esp-idf/) and Arduino sketches |
+| [hardware](hardware/) | Mechanical designs and wiring diagrams |
+| [data](data/) | Servo test measurements |
+| [docs](docs/) | [System diagrams](docs/diagrams/), [packet formats](docs/packets/), [RTOS tasks](docs/rtos-tasks/), specifications and project plans |
+
+### Updating existing checkouts
+
+Update saved commands that use `balancebot_v1_g/` to use `software/`. Run ESP-IDF commands from `firmware/esp-idf/` (formerly `balancebot_firmware/`). If you have a cached ESP-IDF build, use a fresh build directory after moving the project.
+
+The [DDS profiles and domain bridge configuration](software/config/dds/) moved from the repository root. Update any external launch commands or environment variables that point to `bridge_dds.xml`, `fastdds_pc.xml` or `pc_bridge.yaml`.
 
 ## NOMA balancing platform (hardware side)
 
