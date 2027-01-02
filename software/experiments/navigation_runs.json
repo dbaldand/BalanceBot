@@ -1,0 +1,235 @@
+{
+  "speedLimitMps": 0.15,
+  "monitor": "final /cmd_vel linear.x, cancel above 0.16 m/s",
+  "runs": [
+    {
+      "measurementId": "9ad14a04-9eab-4d6c-a1b8-9a74c67966d6",
+      "goalId": "9e26f00e05934eb0a2ebebb282419d2f",
+      "origin": "Office 7",
+      "destination": "Office 6",
+      "destinationPose": {"x": -7.923152, "y": 24.216020, "yawRad": 0.417437},
+      "startPose": {
+        "frameId": "map",
+        "x": -8.796007296422028,
+        "y": 25.667264672790587,
+        "qz": -0.5938651495060232,
+        "qw": 0.8045639596914258,
+        "yawRad": -1.27171
+      },
+      "finalPose": {
+        "frameId": "map",
+        "x": -7.8994122283309745,
+        "y": 24.27092666711276
+      },
+      "durationSeconds": 13.071,
+      "distanceM": 1.8006,
+      "maximumVelocityMps": 0.15,
+      "outcome": "succeeded",
+      "payloadStatus": "empty",
+      "measuredAt": "2026-12-10T22:32:28+03:00"
+    },
+    {
+      "measurementId": "ce4d1a84-b22c-4904-835e-4fd8b81e8f5a",
+      "goalId": "33124a0fc5fc41b090c40b95a870c05c",
+      "origin": "Office 6",
+      "destination": "Office 7",
+      "destinationPose": {"x": -8.617220, "y": 25.785200, "yawRad": 0.348289},
+      "startPose": {
+        "frameId": "map",
+        "x": -7.86520662497464,
+        "y": 24.26649632491463,
+        "yawRad": 0.316212
+      },
+      "finalPose": {
+        "frameId": "map",
+        "x": -8.806259018608085,
+        "y": 25.760074476950077,
+        "yawRad": 0.515522
+      },
+      "durationSeconds": 71.246,
+      "distanceM": 2.2828,
+      "odometryDistanceM": 2.268,
+      "maximumVelocityMps": 0.15,
+      "outcome": "succeeded",
+      "payloadStatus": "empty",
+      "measuredAt": "2026-12-10T22:41:35+03:00"
+    },
+    {
+      "measurementId": "bfbd2bbc-fdf8-4bd4-974d-a7ff18bc15a0",
+      "goalId": "5db97cccf7554feeba5991aed30ac158",
+      "origin": "Office 7",
+      "destination": "Office 5",
+      "destinationPose": {"x": -5.381216, "y": 18.751845, "yawRad": 0.428501},
+      "startPose": {
+        "frameId": "map",
+        "x": -8.788117,
+        "y": 25.785937,
+        "yawRad": 0.346979
+      },
+      "finalPose": {
+        "frameId": "map",
+        "x": -5.410757,
+        "y": 18.709467,
+        "yawRad": 0.274241
+      },
+      "durationSeconds": 185.5485,
+      "distanceM": 8.9328,
+      "maximumVelocityMps": 0.15,
+      "outcome": "succeeded",
+      "payloadStatus": "empty",
+      "measuredAt": "2026-12-10T22:47:25+03:00"
+    },
+    {
+      "measurementId": "493c74a8-0088-4ebc-8cba-13fed6933447",
+      "goalId": "2e1510042e394b15bc27fa173e80a02c",
+      "origin": "Office 5",
+      "destination": "Office 4",
+      "destinationPose": {"x": -4.837130, "y": 17.356348, "yawRad": 0.454239},
+      "startPose": {
+        "frameId": "map",
+        "x": -5.350484,
+        "y": 18.683643,
+        "yawRad": 0.370016
+      },
+      "finalPose": {
+        "frameId": "map",
+        "x": -4.886514,
+        "y": 17.291398,
+        "yawRad": 0.227856
+      },
+      "durationSeconds": 135.6349,
+      "distanceM": 2.197,
+      "maximumVelocityMps": 0.15,
+      "outcome": "succeeded",
+      "payloadStatus": "empty",
+      "measuredAt": "2026-12-10T23:16:54+03:00"
+    },
+    {
+      "measurementId": "b840951f-634f-491a-bd81-2a0e7db1e55a",
+      "goalId": "1d059c062b544e089c1781b537ea3d25",
+      "origin": "Office 4",
+      "destination": "Office 3",
+      "destinationPose": {"x": -2.333789, "y": 11.572596, "yawRad": 0.264235},
+      "startPose": {
+        "frameId": "map",
+        "x": -4.832351,
+        "y": 17.284195,
+        "yawRad": 0.39537
+      },
+      "finalPose": {
+        "frameId": "map",
+        "x": -2.328277,
+        "y": 11.5888,
+        "yawRad": 0.047139
+      },
+      "durationSeconds": 171.3531,
+      "distanceM": 7.2809,
+      "maximumVelocityMps": 0.15,
+      "outcome": "succeeded",
+      "payloadStatus": "empty",
+      "measuredAt": "2026-12-10T23:20:39+03:00"
+    },
+    {
+      "measurementId": "f6e64853-be72-411f-ac89-27681afbf1ee",
+      "goalId": "b11cc3d59f3142a78cc2849423506de6",
+      "origin": "Office 3",
+      "destination": "Office 2",
+      "destinationPose": {"x": -1.756508, "y": 10.027109, "yawRad": 0.283782},
+      "startPose": {
+        "frameId": "map",
+        "x": -2.335969,
+        "y": 11.596495,
+        "yawRad": 0.138285
+      },
+      "finalPose": {
+        "frameId": "map",
+        "x": -1.724098,
+        "y": 10.179203,
+        "yawRad": 0.041679
+      },
+      "durationSeconds": 139.518,
+      "distanceM": 2.7802,
+      "maximumVelocityMps": 0.15,
+      "outcome": "succeeded",
+      "payloadStatus": "empty",
+      "measuredAt": "2026-12-10T23:24:49+03:00"
+    },
+    {
+      "measurementId": "d69d89ef-1bf9-4a72-8deb-65428bd3a926",
+      "goalId": "86357a44b66b474a85e86b43ad97044c",
+      "origin": "Office 2",
+      "destination": "Office 1",
+      "destinationPose": {"x": 1.124423, "y": 2.805858, "yawRad": 0.379186},
+      "startPose": {
+        "frameId": "map",
+        "x": -1.686384,
+        "y": 10.170597,
+        "yawRad": 0.136527
+      },
+      "finalPose": {
+        "frameId": "map",
+        "x": 1.225524,
+        "y": 2.849298,
+        "yawRad": 0.163493
+      },
+      "durationSeconds": 182.3611,
+      "distanceM": 8.992,
+      "maximumVelocityMps": 0.15,
+      "outcome": "succeeded",
+      "payloadStatus": "empty",
+      "measuredAt": "2026-12-10T23:28:47+03:00"
+    },
+    {
+      "measurementId": "7fc0c261-5837-4f4e-a0ee-609887a27004",
+      "goalId": "5698bab3d69d40cdb2eb426a950cc553",
+      "origin": "Office 1",
+      "destination": "Office 5",
+      "destinationPose": {"x": -5.381216, "y": 18.751845, "yawRad": 0.428501},
+      "startPose": {
+        "frameId": "map",
+        "x": 1.252444,
+        "y": 2.853597,
+        "yawRad": 0.309447
+      },
+      "finalPose": {
+        "frameId": "map",
+        "x": -5.380129,
+        "y": 18.702888,
+        "yawRad": 0.68991
+      },
+      "durationSeconds": 166.1106,
+      "distanceM": 18.1568,
+      "maximumVelocityMps": 0.15,
+      "outcome": "succeeded",
+      "payloadStatus": "empty",
+      "measuredAt": "2026-12-10T23:33:19+03:00"
+    },
+    {
+      "measurementId": "5729fdc5-1d5a-4dac-be0c-cd15cd717eef",
+      "goalId": "b87431f13359406bbd91e93c60242d4b",
+      "origin": "Office 5",
+      "destination": "Office 6",
+      "destinationPose": {"x": -7.923152, "y": 24.216020, "yawRad": 0.417437},
+      "startPose": {
+        "frameId": "map",
+        "x": -5.364572,
+        "y": 18.775941,
+        "yawRad": 0.550561
+      },
+      "finalPose": {
+        "frameId": "map",
+        "x": -8.102523,
+        "y": 24.057516,
+        "yawRad": 0.522907
+      },
+      "durationSeconds": 128.4937,
+      "distanceM": 9.3622,
+      "maximumVelocityMps": 0.15,
+      "outcome": "succeeded",
+      "payloadStatus": "empty",
+      "recoveries": 8,
+      "maxLateralDeviationM": 1.119,
+      "measuredAt": "2026-12-10T23:41:25+03:00"
+    }
+  ]
+}

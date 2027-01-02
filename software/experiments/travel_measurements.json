@@ -1,0 +1,114 @@
+{
+  "description": "Office-to-office travel measurements recorded from physical NavigateToPose runs on 10 December 2026. These are the rows stored for the scheduler. The runtime SQLite database is not included.",
+  "payloadStatus": "empty",
+  "measurements": [
+    {
+      "id": "9ad14a04-9eab-4d6c-a1b8-9a74c67966d6",
+      "origin_id": "recorded:Office 7",
+      "origin_name": "Office 7",
+      "destination_id": "recorded:Office 6",
+      "destination_name": "Office 6",
+      "duration_seconds": 13.071,
+      "distance_m": 1.8006,
+      "payload_status": "empty",
+      "measured_at": "2026-12-10T22:32:28+03:00",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "ce4d1a84-b22c-4904-835e-4fd8b81e8f5a",
+      "origin_id": "recorded:Office 6",
+      "origin_name": "Office 6",
+      "destination_id": "recorded:Office 7",
+      "destination_name": "Office 7",
+      "duration_seconds": 71.246,
+      "distance_m": 2.2828,
+      "payload_status": "empty",
+      "measured_at": "2026-12-10T22:41:35+03:00",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "bfbd2bbc-fdf8-4bd4-974d-a7ff18bc15a0",
+      "origin_id": "recorded:Office 7",
+      "origin_name": "Office 7",
+      "destination_id": "recorded:Office 5",
+      "destination_name": "Office 5",
+      "duration_seconds": 185.5485,
+      "distance_m": 8.9328,
+      "payload_status": "empty",
+      "measured_at": "2026-12-10T22:47:25+03:00",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "493c74a8-0088-4ebc-8cba-13fed6933447",
+      "origin_id": "recorded:Office 5",
+      "origin_name": "Office 5",
+      "destination_id": "recorded:Office 4",
+      "destination_name": "Office 4",
+      "duration_seconds": 135.6349,
+      "distance_m": 2.197,
+      "payload_status": "empty",
+      "measured_at": "2026-12-10T23:16:54+03:00",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "b840951f-634f-491a-bd81-2a0e7db1e55a",
+      "origin_id": "recorded:Office 4",
+      "origin_name": "Office 4",
+      "destination_id": "recorded:Office 3",
+      "destination_name": "Office 3",
+      "duration_seconds": 171.3531,
+      "distance_m": 7.2809,
+      "payload_status": "empty",
+      "measured_at": "2026-12-10T23:20:39+03:00",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "f6e64853-be72-411f-ac89-27681afbf1ee",
+      "origin_id": "recorded:Office 3",
+      "origin_name": "Office 3",
+      "destination_id": "recorded:Office 2",
+      "destination_name": "Office 2",
+      "duration_seconds": 139.518,
+      "distance_m": 2.7802,
+      "payload_status": "empty",
+      "measured_at": "2026-12-10T23:24:49+03:00",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "d69d89ef-1bf9-4a72-8deb-65428bd3a926",
+      "origin_id": "recorded:Office 2",
+      "origin_name": "Office 2",
+      "destination_id": "recorded:Office 1",
+      "destination_name": "Office 1",
+      "duration_seconds": 182.3611,
+      "distance_m": 8.992,
+      "payload_status": "empty",
+      "measured_at": "2026-12-10T23:28:47+03:00",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "7fc0c261-5837-4f4e-a0ee-609887a27004",
+      "origin_id": "recorded:Office 1",
+      "origin_name": "Office 1",
+      "destination_id": "recorded:Office 5",
+      "destination_name": "Office 5",
+      "duration_seconds": 166.1106,
+      "distance_m": 18.1568,
+      "payload_status": "empty",
+      "measured_at": "2026-12-10T23:33:19+03:00",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "5729fdc5-1d5a-4dac-be0c-cd15cd717eef",
+      "origin_id": "recorded:Office 5",
+      "origin_name": "Office 5",
+      "destination_id": "recorded:Office 6",
+      "destination_name": "Office 6",
+      "duration_seconds": 128.4937,
+      "distance_m": 9.3622,
+      "payload_status": "empty",
+      "measured_at": "2026-12-10T23:41:25+03:00",
+      "outcome": "succeeded"
+    }
+  ]
+}

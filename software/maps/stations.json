@@ -1,0 +1,69 @@
+{
+  "map": "corridor_201a_doors_closed.yaml",
+  "frame_id": "map",
+  "stations": [
+    {
+      "name": "Office 1",
+      "position": {"x": 1.124423, "y": 2.805858},
+      "orientation": {"x": 0.0, "y": 0.0, "z": 0.188459312, "w": 0.982080999},
+      "yaw_rad": 0.379186,
+      "yaw_deg": 21.7258,
+      "recorded_stamp": 1796916220.325216177,
+      "amcl_stddev_at_last_update": {"x_m": 0.217, "y_m": 0.290, "yaw_deg": 10.44, "stamp": 1796916152.900574160}
+    },
+    {
+      "name": "Office 2",
+      "position": {"x": -1.756508, "y": 10.027109},
+      "orientation": {"x": 0.0, "y": 0.0, "z": 0.141415582, "w": 0.989950319},
+      "yaw_rad": 0.283782,
+      "yaw_deg": 16.2595,
+      "recorded_stamp": 1796916391.678008330,
+      "amcl_stddev_at_last_update": {"x_m": 0.269, "y_m": 0.575, "yaw_deg": 17.48, "stamp": 1796916347.818682521}
+    },
+    {
+      "name": "Office 3",
+      "position": {"x": -2.333789, "y": 11.572596},
+      "orientation": {"x": 0.0, "y": 0.0, "z": 0.131733364, "w": 0.991285186},
+      "yaw_rad": 0.264235,
+      "yaw_deg": 15.1395,
+      "recorded_stamp": 1796916688.876021964,
+      "amcl_stddev_at_last_update": {"x_m": 0.240, "y_m": 0.435, "yaw_deg": 14.81, "stamp": 1796916630.075799184}
+    },
+    {
+      "name": "Office 4",
+      "position": {"x": -4.837130, "y": 17.356348},
+      "orientation": {"x": 0.0, "y": 0.0, "z": 0.225171836, "w": 0.974319067},
+      "yaw_rad": 0.454239,
+      "yaw_deg": 26.026,
+      "recorded_stamp": 1796916870.564803708,
+      "amcl_stddev_at_last_update": {"x_m": 0.329, "y_m": 0.680, "yaw_deg": 16.07, "stamp": 1796916839.180054771}
+    },
+    {
+      "name": "Office 5",
+      "position": {"x": -5.381216, "y": 18.751845},
+      "orientation": {"x": 0.0, "y": 0.0, "z": 0.212614892, "w": 0.977136074},
+      "yaw_rad": 0.428501,
+      "yaw_deg": 24.5513,
+      "recorded_stamp": 1796916985.064994705,
+      "amcl_stddev_at_last_update": {"x_m": 0.334, "y_m": 0.673, "yaw_deg": 10.82, "stamp": 1796916940.151987090}
+    },
+    {
+      "name": "Office 6",
+      "position": {"x": -7.923152, "y": 24.216020},
+      "orientation": {"x": 0.0, "y": 0.0, "z": 0.207206396, "w": 0.97829725},
+      "yaw_rad": 0.417437,
+      "yaw_deg": 23.9174,
+      "recorded_stamp": 1796917113.422249752,
+      "amcl_stddev_at_last_update": {"x_m": 0.280, "y_m": 0.532, "yaw_deg": 15.80, "stamp": 1796917071.706694303}
+    },
+    {
+      "name": "Office 7",
+      "position": {"x": -8.617220, "y": 25.785200},
+      "orientation": {"x": 0.0, "y": 0.0, "z": 0.173265867, "w": 0.984875088},
+      "yaw_rad": 0.348289,
+      "yaw_deg": 19.9555,
+      "recorded_stamp": 1796917297.463289784,
+      "amcl_stddev_at_last_update": {"x_m": 0.208, "y_m": 0.362, "yaw_deg": 12.77, "stamp": 1796917233.597959735}
+    }
+  ]
+}
