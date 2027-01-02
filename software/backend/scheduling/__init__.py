@@ -13,7 +13,6 @@ from scheduling.interface import (
     SchedulingContext,
     Unavailable,
 )
-from scheduling.queue import load_context
 
 __all__ = [
     "CUSTOM",
@@ -29,3 +28,15 @@ __all__ = [
     "load_context",
     "schedule",
 ]
+
+
+def __getattr__(name):
+    """Load database-backed helpers only when requested.
+
+    Keeping this import lazy prevents scheduling.interface imports from
+    pulling in store while store itself is importing travel.
+    """
+    if name == "load_context":
+        from scheduling.queue import load_context
+        return load_context
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
